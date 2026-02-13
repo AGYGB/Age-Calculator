@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حساب العمر | Wadi Degla</title>
+    <style>
+        :root { --main: #FFD200; --bg: #111111; --box: #ffffff; --text: #222222; }
+        * { box-sizing: border-box; font-family: sans-serif; }
+        body { margin: 0; padding: 20px; background: var(--bg); color: #fff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        .header-text { text-align: center; margin-bottom: 20px; }
+        .header-text h1 { font-size: 32px; color: var(--main); margin: 0; }
+        .header-text h2 { font-size: 24px; color: var(--main); margin: 0; }
+        .card { width: min(400px, 95vw); background: var(--box); color: var(--text); padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
+        .logo-placeholder { font-weight: bold; color: #000; margin-bottom: 15px; font-size: 18px; border: 2px dashed #ccc; padding: 10px; border-radius: 10px; }
+        h2.title { margin: 10px 0; color: #000; }
+        .row { display: flex; flex-direction: column; gap: 15px; margin: 20px 0; }
+        .field { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        label { font-size: 14px; font-weight: bold; flex: 1; text-align: right; }
+        .controls { display: flex; align-items: center; gap: 5px; flex: 2; }
+        input, select { padding: 10px; border: 1px solid #ccc; border-radius: 8px; width: 100%; text-align: center; font-size: 16px; }
+        .btn-step { background: #eee; border: 1px solid #ccc; border-radius: 8px; width: 40px; height: 40px; font-weight: bold; cursor: pointer; }
+        button.primary { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; color: #000; background: var(--main); border: none; border-radius: 12px; cursor: pointer; margin-top: 10px; }
+        .result { margin-top: 20px; font-size: 20px; font-weight: bold; padding: 15px; background: #f0f0f0; border-radius: 12px; border: 2px solid var(--main); color: #000; }
+        .toolbar { margin-top: 20px; }
+        .lang-btn { padding: 8px 20px; border-radius: 20px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+        html[dir="ltr"] .field { flex-direction: row-reverse; }
+        html[dir="ltr"] label { text-align: left; }
+    </style>
+</head>
+<body>
+
+<div class="header-text">
+    <h1>WADI DEGLA CLUBS</h1>
+    <h2>أندية وادي دجلة</h2>
+</div>
+
+<div class="card">
+    <div class="logo-placeholder">WADI DEGLA LOGO</div>
+    <h2 class="title" id="title">حساب العمر</h2>
+
+    <div class="row">
+        <div class="field">
+            <label id="lblYear">السنة</label>
+            <div class="controls">
+                <button class="btn-step" onclick="changeVal('year', -1)">-</button>
+                <input id="year" type="number" value="2000" min="1900" max="2100">
+                <button class="btn-step" onclick="changeVal('year', 1)">+</button>
+            </div>
+        </div>
+        <div class="field">
+            <label id="lblMonth">الشهر</label>
+            <select id="month" onchange="fillDays()"></select>
+        </div>
+        <div class="field">
+            <label id="lblDay">اليوم</label>
+            <select id="day"></select>
+        </div>
+    </div>
+
+    <button class="primary" id="btnCalc" onclick="calcAge()">احسب العمر</button>
+    <div class="result" id="res">---</div>
+
+    <div class="toolbar">
+        <button class="lang-btn" id="langBtn" onclick="toggleLang()">English</button>
+    </div>
+</div>
+
+<script>
+    let lang = "ar";
+    const monthsAr = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+    const monthsEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+    function fillMonths() {
+        const mSelect = document.getElementById("month");
+        mSelect.innerHTML = "";
+        const list = lang === "ar" ? monthsAr : monthsEn;
+        list.forEach((m, i) => {
+            let opt = document.createElement("option");
+            opt.value = i + 1;
+            opt.textContent = m;
+            mSelect.appendChild(opt);
+        });
+    }
+
+    function fillDays() {
+        const dSelect = document.getElementById("day");
+        const y = document.getElementById("year").value;
+        const m = document.getElementById("month").value;
+        const daysInMonth = new Date(y, m, 0).getDate();
+        dSelect.innerHTML = "";
+        for (let d = 1; d <= daysInMonth; d++) {
+            let opt = document.createElement("option");
+            opt.value = d;
+            opt.textContent = d;
+            dSelect.appendChild(opt);
+        }
+    }
+
+    function changeVal(id, step) {
+        const el = document.getElementById(id);
+        el.value = parseInt(el.value) + step;
+        fillDays();
+    }
+
+    function toggleLang() {
+        lang = lang === "ar" ? "en" : "ar";
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.getElementById("title").textContent = lang === "ar" ? "حساب العمر" : "Age Calculator";
+        document.getElementById("btnCalc").textContent = lang === "ar" ? "احسب العمر" : "Calculate Age";
+        document.getElementById("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+        document.getElementById("lblYear").textContent = lang === "ar" ? "السنة" : "Year";
+        document.getElementById("lblMonth").textContent = lang === "ar" ? "الشهر" : "Month";
+        document.getElementById("lblDay").textContent = lang === "ar" ? "اليوم" : "Day";
+        fillMonths();
+    }
+
+    function calcAge() {
+        const y = parseInt(document.getElementById("year").value);
+        const m = parseInt(document.getElementById("month").value);
+        const d = parseInt(document.getElementById("day").value);
+        const birth = new Date(y, m - 1, d);
+        const now = new Date();
+        let yy = now.getFullYear() - birth.getFullYear();
+        let mm = now.getMonth() - birth.getMonth();
+        let dd = now.getDate() - birth.getDate();
+        if (dd < 0) { mm--; dd += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+        if (mm < 0) { yy--; mm += 12; }
+        document.getElementById("res").innerHTML = lang === "ar" 
+            ? `${yy} سنة و ${mm} شهر و ${dd} يوم` 
+            : `${yy} Years, ${mm} Months, ${dd} Days`;
+    }
+
+    window.onload = () => { fillMonths(); fillDays(); };
+</script>
+</body>
+</html>
